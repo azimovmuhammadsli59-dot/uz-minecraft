@@ -1,0 +1,6 @@
+{
+  "name": "UZ BLOCK GAMES",
+  "description": "O'zbek tilidagi professional 3D voxel sandbox o'yinlar platformasi. Qurilish, omon qolish, sarguzasht va ijodiy 3D olamlar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

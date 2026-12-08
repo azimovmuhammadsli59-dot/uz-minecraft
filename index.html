@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UZ BLOCK GAMES — 3D Voxel Sandbox O'yinlar Platformasi</title>
+    <meta
+      name="description"
+      content="O'zbek tilidagi professional 3D voxel sandbox o'yinlar platformasi. Qurilish, omon qolish, sarguzasht va ijodiy 3D olamlar."
+    />
+    <meta property="og:title" content="UZ BLOCK GAMES — 3D Voxel Sandbox O'yinlar Platformasi" />
+    <meta
+      property="og:description"
+      content="O'zbek tilidagi professional 3D voxel sandbox o'yinlar platformasi. Qurilish, omon qolish, sarguzasht va ijodiy 3D olamlar."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Live 3D Portal Background Canvas -->
+      <div id="portal-bg-container" class="portal-bg-container" aria-hidden="true"></div>
+
+      <!-- Welcome & Age Selection Screen -->
+      <section id="welcome-screen" class="screen welcome-screen hidden" aria-label="Xush kelibsiz">
+        <div class="welcome-shell">
+          <div class="welcome-brand-row">
+            <div class="voxel-logo-mark" aria-hidden="true">
+              <span class="cube-top"></span>
+              <span class="cube-left"></span>
+              <span class="cube-right"></span>
+            </div>
+            <span class="brand-wordmark">UZ BLOCK GAMES</span>
+          </div>
+
+          <!-- Step 1: Age Selection -->
+          <div id="age-step" class="onboarding-step">
+            <div class="step-heading">
+              <h1>Yoshingiz nechida?</h1>
+              <p class="step-subtitle">
+                Yoshingizga mos 3D voxel dunyolar va maxsus o'yinlar to'plamini tayyorlaymiz.
+              </p>
+            </div>
+
+            <div id="age-cards-grid" class="age-cards-grid"></div>
+          </div>
+
+          <!-- Step 2: Name Registration -->
+          <div id="name-step" class="onboarding-step hidden">
+            <div class="step-heading">
+              <div id="selected-age-summary" class="selected-age-summary"></div>
+              <h1>Ismingizni kiriting</h1>
+              <p class="step-subtitle">
+                O'yin dunyolarida va profilingizda ko'rinadigan nomni tanlang.
+              </p>
+            </div>
+
+            <form id="name-form" class="name-form" novalidate>
+              <div class="input-group">
+                <label for="player-name-input" class="sr-only">Ismingiz</label>
+                <input
+                  id="player-name-input"
+                  type="text"
+                  maxlength="24"
+                  autocomplete="off"
+                  placeholder="Masalan: Jasurbek"
+                  required
+                />
+                <p id="name-error" class="form-error hidden" role="alert"></p>
+              </div>
+              <div class="name-form-actions">
+                <button type="button" id="back-to-age-btn" class="btn btn-secondary">
+                  Orqaga
+                </button>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  Davom etish
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Gaming Portal Shell -->
+      <div id="portal-shell" class="portal-shell hidden">
+        <!-- 3-Zone Top Navigation Bar -->
+        <header class="portal-header">
+          <div class="header-inner">
+            <a href="#home" id="nav-brand" class="header-brand" data-nav="home">
+              <span class="voxel-logo-mark small" aria-hidden="true">
+                <span class="cube-top"></span>
+                <span class="cube-left"></span>
+                <span class="cube-right"></span>
+              </span>
+              <span class="brand-wordmark">UZ BLOCK GAMES</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Asosiy menyu">
+              <button type="button" class="nav-link active" data-nav="home">Bosh sahifa</button>
+              <button type="button" class="nav-link" data-nav="all">Barcha o'yinlar</button>
+              <button type="button" class="nav-link" data-nav="new">Yangi o'yinlar</button>
+              <button type="button" class="nav-link" data-nav="popular">Mashhur o'yinlar</button>
+              <button type="button" class="nav-link" data-nav="favorites">Sevimli o'yinlar</button>
+              <button type="button" class="nav-link" data-nav="worlds">Mening dunyolarim</button>
+              <button type="button" class="nav-link" data-nav="shop">Do'kon</button>
+              <button type="button" class="nav-link" data-nav="profile">Mening profilim</button>
+              <button type="button" class="nav-link" data-nav="settings">Sozlamalar</button>
+            </nav>
+
+            <div class="header-actions">
+              <div class="coin-readout" title="Virtual tangalar">
+                <span class="coin-cube" aria-hidden="true"></span>
+                <span id="header-coins" class="tabular-nums">0</span>
+              </div>
+              <button type="button" id="header-profile-btn" class="btn btn-secondary btn-compact" data-nav="profile">
+                <span id="header-player-name">O'yinchi</span>
+              </button>
+              <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Menyu" aria-expanded="false">
+                <span></span><span></span><span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Navigation Drawer -->
+          <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+            <button type="button" class="mobile-nav-item active" data-nav="home">Bosh sahifa</button>
+            <button type="button" class="mobile-nav-item" data-nav="all">Barcha o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="new">Yangi o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="popular">Mashhur o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="favorites">Sevimli o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="worlds">Mening dunyolarim</button>
+            <button type="button" class="mobile-nav-item" data-nav="shop">Do'kon</button>
+            <button type="button" class="mobile-nav-item" data-nav="profile">Mening profilim</button>
+            <button type="button" class="mobile-nav-item" data-nav="settings">Sozlamalar</button>
+          </div>
+        </header>
+
+        <!-- Portal Content Views -->
+        <main id="portal-main" class="portal-main">
+          <!-- View: Games Portal (Home / All / New / Popular / Favorites) -->
+          <section id="view-games" class="portal-view">
+            <div class="hero-banner">
+              <div class="hero-copy">
+                <p id="hero-age-meta" class="meta-line"></p>
+                <h1 id="hero-greeting" class="hero-title">Xush kelibsiz!</h1>
+                <p id="hero-subtitle" class="hero-subtitle">
+                  O'zingizga yoqqan 3D voxel dunyoni tanlang, bloklar qo'ying, hunarmandchilik qiling va yangi sarguzashtlarni boshlang.
+                </p>
+                <div class="hero-cta-row">
+                  <button type="button" id="hero-quick-play-btn" class="btn btn-primary">
+                    Tezkor o'yinni boshlash
+                  </button>
+                  <button type="button" id="hero-worlds-btn" class="btn btn-secondary" data-nav="worlds">
+                    Mening dunyolarim
+                  </button>
+                </div>
+              </div>
+              <div id="hero-stats-strip" class="hero-stats-strip"></div>
+            </div>
+
+            <!-- Search & Category Filter Bar -->
+            <div class="catalog-controls">
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input
+                  id="game-search-input"
+                  type="search"
+                  placeholder="O'yin nomini qidiring..."
+                  aria-label="O'yin nomini qidiring"
+                />
+                <button type="button" id="clear-search-btn" class="clear-search-btn hidden" aria-label="Qidiruvni tozalash">×</button>
+              </div>
+
+              <div id="category-tabs" class="category-tabs" role="tablist" aria-label="O'yin kategoriyalari"></div>
+            </div>
+
+            <div class="catalog-header-row">
+              <h2 id="catalog-section-title">Sizning yoshingiz uchun o'yinlar</h2>
+              <span id="catalog-count-label" class="meta-line tabular-nums"></span>
+            </div>
+
+            <div id="games-grid" class="games-grid"></div>
+            <div id="games-empty-state" class="empty-state hidden">
+              <h3>Mos o'yin topilmadi</h3>
+              <p>Qidiruv so'zini yoki kategoriyani o'zgartirib ko'ring.</p>
+              <button type="button" id="reset-filters-btn" class="btn btn-secondary">Barchasini ko'rsatish</button>
+            </div>
+          </section>
+
+          <!-- View: My Worlds -->
+          <section id="view-worlds" class="portal-view hidden">
+            <div class="view-header">
+              <div>
+                <h1>Mening dunyolarim</h1>
+                <p class="view-subtitle">Saqlangan 3D dunyolaringizni yuklang, eksport qiling yoki yangi dunyo yarating.</p>
+              </div>
+              <div class="view-actions">
+                <label class="btn btn-secondary file-import-label">
+                  Dunyo import qilish (.json)
+                  <input type="file" id="import-world-input" accept=".json,application/json" hidden />
+                </label>
+                <button type="button" id="create-custom-world-btn" class="btn btn-primary">
+                  Yangi dunyo yaratish
+                </button>
+              </div>
+            </div>
+            <div id="worlds-grid" class="worlds-grid"></div>
+          </section>
+
+          <!-- View: Virtual Shop -->
+          <section id="view-shop" class="portal-view hidden">
+            <div class="view-header">
+              <div>
+                <h1>Virtual do'kon</h1>
+                <p class="view-subtitle">Missiyalar va yutuqlardan topgan tangalaringizga yangi qahramon ko'rinishlari va teksturalar oching.</p>
+              </div>
+              <div class="shop-balance-box">
+                <span>Balans:</span>
+                <strong id="shop-coins-balance" class="tabular-nums">0 Tanga</strong>
+              </div>
+            </div>
+            <div id="shop-tabs" class="category-tabs"></div>
+            <div id="shop-grid" class="shop-grid"></div>
+          </section>
+
+          <!-- View: My Profile -->
+          <section id="view-profile" class="portal-view hidden">
+            <div class="view-header">
+              <div>
+                <h1>Mening profilim</h1>
+                <p class="view-subtitle">Shaxsiy o'yin statistikangiz, yutuqlaringiz va profil sozlamalari.</p>
+              </div>
+            </div>
+            <div id="profile-content" class="profile-layout"></div>
+          </section>
+
+          <!-- View: Settings -->
+          <section id="view-settings" class="portal-view hidden">
+            <div class="view-header">
+              <div>
+                <h1>Sozlamalar</h1>
+                <p class="view-subtitle">Ovoz, musiqa, 3D grafika sifati va boshqaruv sozlamalari.</p>
+              </div>
+            </div>
+            <div id="settings-content" class="settings-panel"></div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Fullscreen Playable 3D Game Viewport -->
+      <section id="game-viewport" class="game-viewport hidden" aria-label="3D O'yin maydoni">
+        <div id="game-canvas-mount" class="game-canvas-mount"></div>
+
+        <!-- Subtle Center Crosshair -->
+        <div id="game-crosshair" class="game-crosshair" aria-hidden="true"></div>
+
+        <!-- Top HUD Bar (Solid/rgba without backdrop-filter for WebGL perf) -->
+        <div class="game-hud-top">
+          <div class="hud-left-cluster">
+            <button type="button" id="hud-pause-btn" class="hud-btn" title="Pauza (ESC)">
+              Pauza
+            </button>
+            <div class="hud-title-block">
+              <span id="hud-game-title" class="hud-game-name">O'yin</span>
+              <span id="hud-game-mode" class="hud-game-meta">Rejim</span>
+            </div>
+          </div>
+
+          <div class="hud-center-cluster">
+            <div id="hud-survival-bars" class="hud-survival-bars">
+              <div class="hud-meter" title="Jon">
+                <span class="meter-label">Jon</span>
+                <div class="meter-track"><div id="hud-health-fill" class="meter-fill health" style="width: 100%"></div></div>
+                <span id="hud-health-val" class="meter-num tabular-nums">100</span>
+              </div>
+              <div class="hud-meter" title="Ochlik">
+                <span class="meter-label">Quvvat</span>
+                <div class="meter-track"><div id="hud-hunger-fill" class="meter-fill hunger" style="width: 100%"></div></div>
+                <span id="hud-hunger-val" class="meter-num tabular-nums">100</span>
+              </div>
+            </div>
+            <div class="hud-stat-chip">
+              <span id="hud-time-label" class="tabular-nums">Kun · 12:00</span>
+              <span aria-hidden="true">·</span>
+              <span id="hud-weather-label">Ochiq</span>
+              <span aria-hidden="true">·</span>
+              <span id="hud-coords-label" class="tabular-nums">0, 0, 0</span>
+            </div>
+          </div>
+
+          <div class="hud-right-cluster">
+            <div class="hud-coins-chip">
+              <span class="coin-cube small" aria-hidden="true"></span>
+              <span id="hud-coins-val" class="tabular-nums">0</span>
+            </div>
+            <button type="button" id="hud-camera-btn" class="hud-btn" title="Kamerani almashtirish (V)">
+              Kamera
+            </button>
+            <button type="button" id="hud-inventory-btn" class="hud-btn" title="Inventar va Krafting (E)">
+              Inventar (E)
+            </button>
+            <button type="button" id="hud-save-world-btn" class="hud-btn hud-btn-accent">
+              Saqlash
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Mission Tracker (Top-Left below header) -->
+        <aside id="hud-missions-card" class="hud-missions-card">
+          <div class="missions-head">
+            <span>Missiyalar</span>
+            <button type="button" id="toggle-missions-btn" class="missions-toggle" aria-label="Missiyalarni yig'ish">▾</button>
+          </div>
+          <ul id="hud-missions-list" class="hud-missions-list"></ul>
+        </aside>
+
+        <!-- Toast Notifications in Game -->
+        <div id="hud-toast-area" class="hud-toast-area" aria-live="polite"></div>
+
+        <!-- Pointer Lock / Click Hint -->
+        <div id="hud-controls-hint" class="hud-controls-hint">
+          <span>W A S D: Yurish · Space: Sakrash · Shift: Yugurish · Chap tugma: Buzish · O'ng tugma: Qo'yish · E: Inventar · V: Kamera · ESC: Pauza</span>
+        </div>
+
+        <!-- Bottom Hotbar -->
+        <div class="hud-hotbar-wrap">
+          <div id="hud-selected-item-name" class="hud-selected-item-name">Maysa bloki</div>
+          <div id="hud-hotbar" class="hud-hotbar" role="toolbar" aria-label="Tezkor bloklar paneli"></div>
+        </div>
+
+        <!-- Mobile Touch Controls Overlay -->
+        <div id="mobile-controls" class="mobile-controls hidden">
+          <div id="touch-joystick-zone" class="touch-joystick-zone">
+            <div id="touch-joystick-base" class="touch-joystick-base">
+              <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+            </div>
+          </div>
+          <div id="touch-look-zone" class="touch-look-zone" aria-label="Kamerani burish maydoni"></div>
+          <div class="touch-action-cluster">
+            <button type="button" id="touch-break-btn" class="touch-action-btn break">Buzish</button>
+            <button type="button" id="touch-place-btn" class="touch-action-btn place">Qo'yish</button>
+            <button type="button" id="touch-jump-btn" class="touch-action-btn jump">Sakrash</button>
+            <button type="button" id="touch-inv-btn" class="touch-action-btn inv">Sumka</button>
+          </div>
+        </div>
+
+        <!-- Inventory & Crafting Modal -->
+        <div id="inventory-modal" class="game-modal hidden" role="dialog" aria-modal="true" aria-labelledby="inv-modal-title">
+          <div class="game-modal-card inventory-modal-card">
+            <div class="modal-header">
+              <div class="modal-tabs">
+                <button type="button" id="tab-inventory-btn" class="modal-tab active">Inventar</button>
+                <button type="button" id="tab-crafting-btn" class="modal-tab">Krafting (Hunarmandchilik)</button>
+              </div>
+              <h2 id="inv-modal-title" class="sr-only">Inventar va Krafting</h2>
+              <button type="button" id="close-inventory-btn" class="modal-close-btn" aria-label="Yopish">×</button>
+            </div>
+
+            <div id="inventory-tab-panel" class="modal-panel">
+              <p class="panel-hint">Blok yoki buyumni tanlang va tezkor panelga (1–9) joylashtiring.</p>
+              <div id="inventory-grid" class="inventory-grid"></div>
+              <div class="inventory-hotbar-preview">
+                <span>Tezkor panel (1–9):</span>
+                <div id="inventory-hotbar-slots" class="inventory-hotbar-slots"></div>
+              </div>
+            </div>
+
+            <div id="crafting-tab-panel" class="modal-panel hidden">
+              <p class="panel-hint">Resurslarni birlashtirib asboblar, eshiklar, derazalar va qurilish materiallari yasang.</p>
+              <div id="crafting-recipes-list" class="crafting-recipes-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Menu Modal -->
+        <div id="pause-modal" class="game-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-modal-title">
+          <div class="game-modal-card pause-modal-card">
+            <h2 id="pause-modal-title">O'yin to'xtatildi</h2>
+            <p id="pause-game-subtitle" class="panel-hint"></p>
+            <div class="pause-actions">
+              <button type="button" id="pause-resume-btn" class="btn btn-primary">Davom ettirish</button>
+              <button type="button" id="pause-save-btn" class="btn btn-secondary">Dunyoni saqlash</button>
+              <button type="button" id="pause-restart-btn" class="btn btn-secondary">Dunyoni qayta boshlash</button>
+              <button type="button" id="pause-sound-btn" class="btn btn-secondary">Ovoz: Yoqilgan</button>
+              <button type="button" id="pause-exit-btn" class="btn btn-danger">Bosh sahifaga chiqish</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom World Creation Modal -->
+      <div id="new-world-modal" class="game-modal hidden" role="dialog" aria-modal="true" aria-labelledby="new-world-title">
+        <div class="game-modal-card pause-modal-card">
+          <div class="modal-header">
+            <h2 id="new-world-title">Yangi 3D Dunyo Yaratish</h2>
+            <button type="button" id="close-new-world-btn" class="modal-close-btn" aria-label="Yopish">×</button>
+          </div>
+          <form id="new-world-form" class="new-world-form">
+            <label class="field-label">
+              Dunyo nomi
+              <input id="new-world-name" type="text" maxlength="28" required placeholder="Mening yangi qal'am" />
+            </label>
+            <label class="field-label">
+              O'yin dunyosi (Shablon)
+              <select id="new-world-game-select"></select>
+            </label>
+            <label class="field-label">
+              O'yin rejimi
+              <select id="new-world-mode-select">
+                <option value="Kreativ">Kreativ rejim (Cheksiz bloklar)</option>
+                <option value="Omon qolish">Omon qolish rejimi (Resurs yig'ish)</option>
+                <option value="Qurilish">Qurilish rejimi</option>
+                <option value="Sarguzasht">Sarguzasht rejimi</option>
+                <option value="Ferma">Ferma rejimi</option>
+                <option value="Osmon oroli">Osmon oroli rejimi</option>
+                <option value="Yer osti">Yer osti rejimi</option>
+              </select>
+            </label>
+            <div class="pause-actions">
+              <button type="submit" class="btn btn-primary">Yaratish va o'ynash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Global Portal Toast -->
+      <div id="portal-toast" class="portal-toast hidden" role="status"></div>
+    </div>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
